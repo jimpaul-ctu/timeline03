@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="My life's plan: a private timeline of goals, lessons and favorites.">
+  <title>My Life's Plan | Timeline</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f6f2ec;
+      --card: #fffdf9;
+      --ink: #2f3a4a;
+      --muted: #7b8591;
+      --sage: #8fa58f;
+      --clay: #c49a82;
+      --line: #ddd5c8;
+      --soft: #e9efe9;
+      --shadow: rgba(47, 58, 74, .07);
+    }
+    [data-theme="dark"] {
+      --bg: #1d232c;
+      --card: #262d38;
+      --ink: #ece7df;
+      --muted: #a2abb6;
+      --line: #384251;
+      --soft: #2f3a36;
+      --shadow: rgba(0, 0, 0, .3);
+    }
+
+    * { font-family: "Poppins", sans-serif; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--ink); transition: background .3s, color .3s; overflow-x: hidden; }
+    img { max-width: 100%; }
+    .icon { width: 1.1em; height: 1.1em; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.15em; }
+    .protected { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+
+    /* ---------- Lock ---------- */
+    #lockScreen { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 1rem; }
+    .lock-card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 1.25rem; padding: 2.5rem 2rem; text-align: center; box-shadow: 0 12px 32px var(--shadow); }
+    .lock-icon { width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: var(--soft); color: #5f7a5f; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .lock-card h2 { font-size: 1.3rem; font-weight: 600; }
+    .lock-card p { color: var(--muted); font-size: .9rem; }
+    .lock-card input { text-align: center; letter-spacing: .4rem; border-radius: .75rem; padding: .75rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+    .lock-card input:focus { box-shadow: 0 0 0 .2rem rgba(143,165,143,.25); border-color: var(--sage); background: var(--bg); color: var(--ink); }
+    .btn-unlock { background: var(--ink); color: var(--bg); border-radius: .75rem; padding: .7rem; font-weight: 500; }
+    .btn-unlock:hover { opacity: .9; color: var(--bg); background: var(--ink); }
+    .btn-unlock:disabled { opacity: .5; background: var(--ink); color: var(--bg); }
+    #lockMsg { min-height: 1.4rem; font-size: .85rem; margin-top: .9rem; color: #b0644a; }
+    .shake { animation: shake .35s; }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    #app { display: none; }
+
+    #readBar { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--sage); z-index: 2000; transition: width .1s; }
+
+    /* ---------- Top bar ---------- */
+    .topbar { position: sticky; top: 0; z-index: 1000; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+    .topbar .nav-link { color: var(--muted); font-size: .82rem; padding: .4rem .65rem; }
+    .topbar .nav-link:hover, .topbar .nav-link.active { color: var(--ink); }
+    .topbar .nav-link.active { font-weight: 500; }
+    .icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--ink); width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: all .2s; }
+    .icon-btn:hover { background: var(--soft); }
+    #moonIcon { display: none; }
+    [data-theme="dark"] #sunIcon { display: none; }
+    [data-theme="dark"] #moonIcon { display: inline; }
+
+    .mnav { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+    .mnav a { padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); color: var(--ink); text-decoration: none; font-size: .9rem; text-align: center; }
+    .mnav a:active { background: var(--soft); }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: clamp(2.5rem, 7vw, 4.5rem) 0 2rem; text-align: center; }
+    .avatar { width: clamp(115px, 28vw, 170px); height: clamp(115px, 28vw, 170px); margin: 0 auto 1.25rem; border-radius: 50%; object-fit: cover; display: block; border: 4px solid var(--card); box-shadow: 0 0 0 2px var(--sage), 0 10px 24px var(--shadow); background: var(--soft); cursor: zoom-in; }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 600; }
+    .hero p.lead { color: var(--muted); font-weight: 300; font-size: 1rem; }
+    .chip { display: inline-flex; align-items: center; gap: .4rem; margin: .25rem; padding: .35rem .95rem; border: 1px solid var(--line); border-radius: 50rem; font-size: .82rem; color: var(--muted); background: var(--card); }
+    .quote { max-width: 560px; margin: 1.5rem auto 0; padding: 1rem 1.25rem; border-left: 3px solid var(--sage); background: var(--card); border-radius: 0 .8rem .8rem 0; text-align: left; font-size: .92rem; color: var(--muted); font-weight: 300; }
+    .quote small { display: block; margin-top: .3rem; color: var(--sage); font-weight: 500; }
+
+    .option-switch .btn { border-radius: 50rem; padding: .5rem 1.5rem; border: 1px solid var(--line); color: var(--ink); background: transparent; transition: all .25s; }
+    .option-switch .btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* ---------- Sections ---------- */
+    .section { padding: clamp(2rem, 5vw, 3.5rem) 0 1rem; scroll-margin-top: 70px; }
+    .section-title { text-align: center; margin-bottom: 2rem; }
+    .section-title h2 { font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem); font-weight: 600; }
+    .section-title p { color: var(--muted); font-weight: 300; font-size: .92rem; }
+    .section-title .icon-circle { width: 46px; height: 46px; margin: 0 auto .75rem; border-radius: 50%; background: var(--soft); color: #5f7a5f; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+
+    .stat { text-align: center; }
+    .stat .num { font-size: 1.9rem; font-weight: 600; color: var(--clay); line-height: 1.1; }
+    .stat .lbl { font-size: .8rem; color: var(--muted); font-weight: 300; }
+    .countdown { display: flex; justify-content: center; gap: .75rem; margin-top: .75rem; flex-wrap: wrap; }
+    .countdown div { min-width: 70px; padding: .6rem .5rem; border-radius: .8rem; background: var(--soft); text-align: center; }
+    .countdown b { display: block; font-size: 1.4rem; font-weight: 600; }
+    .countdown span { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ---------- Timeline ---------- */
+    .timeline { position: relative; padding: 2rem 0 3rem; }
+    .timeline::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--line); transform: translateX(-50%); }
+    .t-item { position: relative; width: 50%; padding: 1rem 2.5rem; opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .t-item.show { opacity: 1; transform: none; }
+    .t-item:nth-child(odd) { left: 0; text-align: right; }
+    .t-item:nth-child(even) { left: 50%; }
+    .t-item::after { content: ""; position: absolute; top: 2rem; width: 16px; height: 16px; background: var(--bg); border: 3px solid var(--sage); border-radius: 50%; }
+    .t-item:nth-child(odd)::after { right: -8px; }
+    .t-item:nth-child(even)::after { left: -8px; }
+
+    .t-card, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 8px 24px var(--shadow); transition: transform .3s, box-shadow .3s; height: 100%; }
+    .t-card:hover, .panel.hover:hover { transform: translateY(-4px); }
+    .year { font-size: 1.35rem; font-weight: 600; color: var(--clay); margin-bottom: .1rem; }
+    .t-card h3 { font-size: 1.05rem; font-weight: 600; }
+    .t-card ul { padding-left: 1.1rem; margin: .75rem 0 0; color: var(--muted); font-size: .9rem; text-align: left; font-weight: 300; }
+    .t-card li { margin-bottom: .3rem; }
+
+    .tag { display: inline-block; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; padding: .2rem .7rem; border-radius: 50rem; background: #e9efe9; color: #5f7a5f; margin-bottom: .6rem; font-weight: 500; }
+    .tag.alt { background: #f3e6df; color: #a06c53; }
+    .tag.blue { background: #e4eaf2; color: #4d6585; }
+    [data-theme="dark"] .tag { background: #2f3f36; color: #a9c4a9; }
+    [data-theme="dark"] .tag.alt { background: #433630; color: #e0b9a3; }
+    [data-theme="dark"] .tag.blue { background: #2c3a4d; color: #a9c0de; }
+    .hidden-option { display: none; }
+
+    /* ---------- Progress / checklists (view only) ---------- */
+    .progress { height: 10px; background: var(--line); border-radius: 50rem; }
+    .progress-bar { background: var(--sage); transition: width .8s; }
+    .check-item { display: flex; align-items: center; gap: .75rem; padding: .65rem 0; border-bottom: 1px dashed var(--line); font-size: .92rem; }
+    .check-item:last-child { border-bottom: 0; }
+    .check-item .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; flex: 0 0 20px; color: #fff; }
+    .check-item.done .dot { background: var(--sage); border-color: var(--sage); }
+    .check-item.done span.t { text-decoration: line-through; color: var(--muted); }
+
+    /* ---------- Lessons ---------- */
+    .lesson { display: flex; gap: 1rem; }
+    .lesson .icon-circle-sm { flex: 0 0 42px; height: 42px; border-radius: 12px; background: #f3e6df; color: #a06c53; display: flex; align-items: center; justify-content: center; }
+    [data-theme="dark"] .lesson .icon-circle-sm { background: #433630; color: #e0b9a3; }
+    .lesson h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+    .lesson p { color: var(--muted); font-size: .9rem; font-weight: 300; margin: 0; line-height: 1.7; }
+
+    /* ---------- Highlights ---------- */
+    .hl-slot { position: relative; aspect-ratio: 1 / 1; border-radius: 1rem; overflow: hidden; background: var(--soft); cursor: zoom-in; border: 0; padding: 0; width: 100%; display: block; transition: transform .3s; }
+    .hl-slot:hover { transform: scale(1.02); }
+    .hl-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hl-slot .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem .75rem .6rem; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: .8rem; text-align: left; }
+    .lb-img { max-height: 78vh; width: 100%; object-fit: contain; border-radius: .8rem; background: #000; }
+    .modal-content { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 1rem; }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; }
+    .lb-prev { left: .75rem; } .lb-next { right: .75rem; }
+
+    /* ---------- Favorites ---------- */
+    .fav-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--soft); color: #5f7a5f; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: .9rem; }
+    .panel h3 { font-size: 1.02rem; font-weight: 600; }
+    .panel p { color: var(--muted); font-size: .88rem; font-weight: 300; margin: 0; line-height: 1.7; }
+    .song { display: flex; align-items: center; gap: .85rem; padding: .7rem .5rem; border-radius: .75rem; text-decoration: none; color: var(--ink); transition: background .2s; }
+    .song:hover { background: var(--soft); color: var(--ink); }
+    .song .num { width: 28px; text-align: center; color: var(--muted); font-size: .85rem; }
+    .song small { color: var(--muted); }
+    .song .play { margin-left: auto; color: var(--sage); }
+    .song-search { border-radius: 50rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: .5rem 1rem; font-size: .88rem; }
+    .song-search:focus { border-color: var(--sage); box-shadow: 0 0 0 .2rem rgba(143,165,143,.25); background: var(--bg); color: var(--ink); }
+    .pill-btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 50rem; padding: .45rem 1rem; font-size: .85rem; transition: all .2s; }
+    .pill-btn:hover { background: var(--soft); }
+    .pill-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* ---------- Wisdom ---------- */
+    .verse-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--soft), var(--card)); border: 1px solid var(--line); border-radius: 1.25rem; padding: 2.2rem 1.75rem; text-align: center; box-shadow: 0 10px 28px var(--shadow); }
+    .verse-hero .mark { font-size: 4rem; line-height: .6; color: var(--sage); opacity: .5; font-weight: 700; }
+    .verse-hero blockquote { font-size: clamp(1.05rem, 2.4vw, 1.4rem); font-weight: 400; line-height: 1.7; margin: .5rem auto 1rem; max-width: 640px; }
+    .verse-hero cite { font-style: normal; font-weight: 600; color: var(--clay); font-size: .95rem; }
+    .verse-hero small { display: block; color: var(--muted); margin-top: .35rem; font-weight: 300; }
+    .wcard { position: relative; display: flex; flex-direction: column; gap: .75rem; }
+    .wcard .text { font-size: .95rem; line-height: 1.75; color: var(--ink); font-weight: 400; }
+    .wcard .ref { font-size: .8rem; font-weight: 600; color: var(--clay); }
+    .wcard .actions { display: flex; gap: .4rem; margin-top: auto; }
+    .mini-btn { background: transparent; border: 1px solid var(--line); color: var(--muted); width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: all .2s; }
+    .mini-btn:hover { background: var(--soft); color: var(--ink); }
+    .mini-btn.fav { color: #c0675a; border-color: #c0675a; }
+    .mini-btn.fav svg { fill: currentColor; }
+    .wcard.flash { animation: flash 1.2s; }
+    @keyframes flash { 0%,100% { box-shadow: 0 8px 24px var(--shadow); } 40% { box-shadow: 0 0 0 4px rgba(143,165,143,.5); } }
+
+    /* ---------- Routine ---------- */
+    .routine { position: relative; padding-left: 1.6rem; }
+    .routine::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+    .r-item { position: relative; display: flex; gap: 1rem; padding: .7rem 0; }
+    .r-item::before { content: ""; position: absolute; left: -1.6rem; top: 1.05rem; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--sage); }
+    .r-time { flex: 0 0 76px; font-weight: 600; color: var(--clay); font-size: .88rem; }
+    .r-body b { font-weight: 500; font-size: .93rem; }
+    .r-body p { margin: 0; font-size: .82rem; }
+
+    /* ---------- Bucket list ---------- */
+    .bucket { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--card); font-size: .9rem; height: 100%; }
+    .bucket .ico { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--soft); color: #5f7a5f; flex: 0 0 30px; }
+    .bucket.done { opacity: .65; }
+    .bucket.done .ico { background: var(--sage); color: #fff; }
+    .bucket.done .t { text-decoration: line-through; }
+
+    /* ---------- FAQ ---------- */
+    .value { text-align: center; }
+    .value .fav-icon { margin: 0 auto .8rem; }
+    .accordion { --bs-accordion-bg: var(--card); --bs-accordion-border-color: var(--line); --bs-accordion-color: var(--ink); --bs-accordion-btn-color: var(--ink); --bs-accordion-btn-bg: var(--card); --bs-accordion-active-bg: var(--soft); --bs-accordion-active-color: var(--ink); --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(143,165,143,.25); }
+    .accordion-button { font-size: .95rem; font-weight: 500; }
+    .accordion-body { color: var(--muted); font-size: .9rem; font-weight: 300; line-height: 1.7; }
+    [data-theme="dark"] .accordion-button::after { filter: invert(1); }
+    [data-theme="dark"] .btn-close { filter: invert(1); }
+
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 3rem 0 2rem; }
+    .toast-lite { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%) translateY(10px); background: var(--ink); color: var(--bg); padding: .5rem 1.1rem; border-radius: 50rem; font-size: .82rem; opacity: 0; pointer-events: none; transition: all .3s; z-index: 2500; }
+    .toast-lite.show { opacity: 1; transform: translateX(-50%); }
+
+    #toTop { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 1500; opacity: 0; pointer-events: none; transition: opacity .3s; box-shadow: 0 6px 16px var(--shadow); }
+    #toTop.show { opacity: 1; pointer-events: auto; }
+
+    /* ---------- Floating message box ---------- */
+    #msgFab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1600; display: inline-flex; align-items: center; gap: .55rem; background: var(--ink); color: var(--bg); border: 0; border-radius: 50rem; padding: .8rem 1.2rem; font-size: .9rem; font-weight: 500; box-shadow: 0 10px 26px rgba(0,0,0,.2); transition: transform .2s; }
+    #msgFab:hover { transform: translateY(-2px); }
+    #msgBox { position: fixed; right: 1.25rem; bottom: 5rem; z-index: 1600; width: min(370px, calc(100vw - 2.5rem)); background: var(--card); border: 1px solid var(--line); border-radius: 1.1rem; box-shadow: 0 18px 44px rgba(0,0,0,.18); transform: translateY(14px) scale(.97); opacity: 0; pointer-events: none; transition: all .25s ease; }
+    #msgBox.open { transform: none; opacity: 1; pointer-events: auto; }
+    .mb-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.15rem .4rem; }
+    .mb-head h4 { font-size: 1rem; font-weight: 600; margin: 0; }
+    .mb-head small { color: var(--muted); font-weight: 300; display: block; }
+    .mb-close { background: transparent; border: 0; color: var(--muted); font-size: 1.1rem; }
+    .mb-body { padding: .5rem 1.15rem 1.15rem; }
+    .type-pills { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .type-pills button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 50rem; padding: .25rem .8rem; font-size: .78rem; transition: all .2s; }
+    .type-pills button.active { background: var(--soft); color: var(--ink); border-color: var(--sage); }
+    #msgText { border-radius: .8rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .9rem; resize: none; }
+    #msgText:focus { border-color: var(--sage); box-shadow: 0 0 0 .2rem rgba(143,165,143,.25); background: var(--bg); color: var(--ink); }
+    .mb-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .6rem; }
+    #charCount { font-size: .75rem; color: var(--muted); }
+    #sendBtn { background: var(--ink); color: var(--bg); border: 0; border-radius: 50rem; padding: .45rem 1.2rem; font-size: .85rem; font-weight: 500; display: inline-flex; align-items: center; gap: .4rem; }
+    #sendBtn:disabled { opacity: .5; }
+    #sendStatus { font-size: .8rem; min-height: 1.2rem; margin-top: .55rem; }
+    #sendStatus.ok { color: #5f7a5f; }
+    #sendStatus.err { color: #b0644a; }
+    .anon-note { font-size: .74rem; color: var(--muted); display: flex; align-items: center; gap: .35rem; margin-top: .4rem; }
+    .hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
+
+    /* ================= RESPONSIVE ================= */
+    .panel, .t-card, .lesson p, .wcard .text, .accordion-body, .quote { overflow-wrap: anywhere; }
+    #msgFab, #toTop { margin-bottom: env(safe-area-inset-bottom); }
+
+    /* Large desktops and TVs */
+    @media (min-width: 1400px) { .container { max-width: 1260px; } }
+    @media (min-width: 1920px) { html { font-size: 112.5%; } .container { max-width: 1500px; } }
+    @media (min-width: 2560px) { html { font-size: 131%; } .container { max-width: 1900px; } }
+
+    /* Tablets and below: single-column timeline */
+    @media (max-width: 991.98px) {
+      .timeline::before { left: 20px; }
+      .t-item, .t-item:nth-child(odd), .t-item:nth-child(even) { width: 100%; left: 0; text-align: left; padding: 1rem 1rem 1rem 3.2rem; }
+      .t-item:nth-child(odd)::after, .t-item:nth-child(even)::after { left: 12px; right: auto; }
+      .t-card ul { padding-left: 1.2rem; }
+    }
+
+    /* Phones */
+    @media (max-width: 767.98px) {
+      .lock-card input, #msgText, .song-search { font-size: 16px; }
+
+      #msgFab { right: .85rem; bottom: .85rem; padding: .85rem; }
+      #msgFab span { display: none; }
+      #toTop { left: .85rem; bottom: .85rem; }
+      #msgBox { left: .75rem; right: .75rem; width: auto; bottom: calc(4.5rem + env(safe-area-inset-bottom)); max-height: 72vh; overflow-y: auto; }
+      .toast-lite { bottom: 5rem; max-width: 90vw; text-align: center; }
+
+      .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+      .countdown div { min-width: 0; padding: .5rem .25rem; }
+      .countdown b { font-size: 1.15rem; }
+      .countdown span { font-size: .6rem; }
+      .stat .num { font-size: 1.5rem; }
+
+      .panel .song-search { width: 100% !important; flex: 1 1 140px; min-width: 0; }
+      .song .play { display: none; }
+      .verse-hero { padding: 1.6rem 1.1rem; }
+      .r-time { flex-basis: 68px; font-size: .8rem; }
+      .hl-slot .cap { font-size: .72rem; padding-top: 1rem; }
+      .lb-img { max-height: 65vh; }
+      .modal-content { padding: .75rem !important; }
+      .lb-prev { left: .4rem; } .lb-next { right: .4rem; }
+    }
+
+    /* Small phones */
+    @media (max-width: 575.98px) {
+      .lock-card { padding: 2rem 1.25rem; }
+      .chip { font-size: .76rem; padding: .3rem .75rem; }
+      .lesson { flex-direction: column; gap: .75rem; }
+      .panel, .t-card { padding: 1.15rem; }
+      .option-switch .btn { padding: .45rem 1.2rem; }
+      .pill-btn { font-size: .8rem; padding: .4rem .85rem; }
+      .quote { font-size: .86rem; }
+    }
+
+    /* Very small phones */
+    @media (max-width: 380px) {
+      .hero h1 { font-size: 1.7rem; }
+      .countdown b { font-size: 1rem; }
+      .mnav { grid-template-columns: 1fr; }
+    }
+
+    /* Short landscape screens */
+    @media (max-height: 520px) and (orientation: landscape) {
+      #lockScreen { align-items: flex-start; overflow-y: auto; }
+      .lock-card { margin: 1rem auto; padding: 1.25rem; }
+      .hero { padding-top: 1.5rem; }
+      #msgBox { max-height: calc(100vh - 6rem); overflow-y: auto; }
+    }
+
+    /* Touch devices */
+    @media (hover: none) {
+      .t-card:hover, .panel.hover:hover, .hl-slot:hover, #msgFab:hover { transform: none; }
+    }
+    @media (pointer: coarse) {
+      .icon-btn { width: 44px; height: 44px; }
+      .mini-btn { width: 40px; height: 40px; }
+      .type-pills button { padding: .4rem .9rem; }
+      .accordion-button { padding: 1rem; }
+      .song { padding: .85rem .5rem; }
+    }
+
+    /* ================= SWIPE LISTS (phones only) ================= */
+    .swipe-count { display: none; }
+
+    @media (max-width: 767.98px) {
+      .swipe:not(.hidden-option) { display: flex; }
+      .swipe {
+        position: relative; flex-wrap: nowrap; gap: .9rem;
+        overflow-x: auto; overflow-y: hidden;
+        scroll-snap-type: x mandatory; scroll-padding-inline: 9%;
+        overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: .25rem 9% 1rem;
+      }
+      .swipe::-webkit-scrollbar { display: none; }
+      .swipe:not(.row) { margin-inline: -.75rem; }
+      .swipe.row { margin-top: 0 !important; }
+
+      .swipe > * {
+        flex: 0 0 82% !important; width: 82% !important; max-width: 82% !important;
+        margin: 0 !important; padding: 0 !important;
+        scroll-snap-align: center;
+      }
+
+      .panel .swipe { padding: .25rem .25rem 1rem; scroll-padding-inline: .25rem; margin-inline: -.25rem !important; }
+      .panel .swipe > * { flex-basis: 88% !important; width: 88% !important; max-width: 88% !important; scroll-snap-align: start; }
+
+      #hlGrid { padding-inline: 18%; scroll-padding-inline: 18%; }
+      #hlGrid > * { flex-basis: 64% !important; width: 64% !important; max-width: 64% !important; }
+
+      .timeline.swipe { padding: .5rem 9% 1rem; }
+      .timeline.swipe::before { display: none; }
+      .timeline.swipe > .t-item { opacity: 1 !important; transform: none !important; left: 0 !important; text-align: left !important; }
+      .timeline.swipe > .t-item::after { display: none; }
+      .timeline.swipe > .t-item > .t-card { height: 100%; }
+
+      .routine.swipe::before { display: none; }
+      .routine.swipe > .r-item { border: 1px solid var(--line); border-radius: .9rem; background: var(--bg); padding: .9rem 1rem !important; }
+      .routine.swipe > .r-item::before { display: none; }
+
+      #songList.swipe > .song { border: 1px solid var(--line); border-radius: .9rem; background: var(--bg); padding: .8rem 1rem !important; }
+
+      .swipe-count { display: flex; justify-content: center; align-items: center; gap: .4rem; min-height: 14px; margin: -.25rem 0 1.25rem; font-size: .75rem; color: var(--muted); }
+      .panel .swipe-count { margin-bottom: 0; }
+      .swipe-count i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: all .25s; cursor: pointer; }
+      .swipe-count i.on { width: 20px; border-radius: 50rem; background: var(--sage); }
+      .swipe.hidden-option + .swipe-count { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .t-item { opacity: 1; transform: none; } }
+    @media print { .topbar, #msgFab, #msgBox, #toTop, #lockScreen { display: none !important; } .t-item { opacity: 1; transform: none; } }
+  </style>
+</head>
+
+<body>
+
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M12 11V7M12 4v1"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14.5" r="1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 21a7 7 0 0 0-3-5.7"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2 20l7-13 4 7 3-4 6 10z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h2a2 2 0 0 1 0 4h-2M7 2v3M11 2v3M14 2v3"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7z"/><path d="M10 13l11-10"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l8-8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V5a2 2 0 0 0-1-2z"/><path d="M5 3a2 2 0 0 0-2 2v2h5M12 8h4M12 12h4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
+
+  <!-- Lock -->
+  <div id="lockScreen">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-icon"><svg class="icon"><use href="#i-lock"/></svg></div>
+      <h2>Private Timeline</h2>
+      <p>If you know me, you know how old I am.</p>
+      <form id="lockForm" autocomplete="off">
+        <input type="password" id="codeInput" class="form-control mb-3" inputmode="numeric" maxlength="6" placeholder="••" aria-label="Passcode">
+        <button type="submit" id="unlockBtn" class="btn btn-unlock w-100">Unlock</button>
+      </form>
+      <div id="lockMsg" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app">
+    <div id="readBar"></div>
+
+    <nav class="topbar">
+      <div class="container d-flex align-items-center justify-content-between py-2">
+        <button class="icon-btn d-lg-none" data-bs-toggle="collapse" data-bs-target="#mobileNav" aria-label="Open menu" aria-controls="mobileNav">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <div class="nav d-none d-lg-flex" id="navLinks">
+          <a class="nav-link" href="#about">About</a>
+          <a class="nav-link" href="#plan">Plan</a>
+          <a class="nav-link" href="#lessons">Lessons</a>
+          <a class="nav-link" href="#highlights">Highlights</a>
+          <a class="nav-link" href="#favorites">Favorites</a>
+          <a class="nav-link" href="#wisdom">Wisdom</a>
+          <a class="nav-link" href="#routine">Routine</a>
+          <a class="nav-link" href="#values">Values</a>
+          <a class="nav-link" href="#faq">FAQ</a>
+        </div>
+        <div class="d-flex gap-2 ms-auto">
+          <button class="icon-btn" id="shareBtn" title="Copy link" aria-label="Copy link"><svg class="icon"><use href="#i-share"/></svg></button>
+          <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+            <svg class="icon" id="sunIcon"><use href="#i-sun"/></svg>
+            <svg class="icon" id="moonIcon"><use href="#i-moon"/></svg>
+          </button>
+          <button class="icon-btn" id="relockBtn" title="Lock page" aria-label="Lock page"><svg class="icon"><use href="#i-lock"/></svg></button>
+        </div>
+      </div>
+
+      <div class="collapse d-lg-none" id="mobileNav">
+        <div class="container pb-3 mnav">
+          <a href="#about">About</a>
+          <a href="#plan">Plan</a>
+          <a href="#lessons">Lessons</a>
+          <a href="#highlights">Highlights</a>
+          <a href="#favorites">Favorites</a>
+          <a href="#wisdom">Wisdom</a>
+          <a href="#routine">Routine</a>
+          <a href="#values">Values</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- About -->
+    <header class="hero container" id="about">
+      <img id="avatarImg" class="avatar protected" alt="Profile picture" draggable="false">
+      <h1>My Life's Plan</h1>
+      <p class="lead">A calm, honest timeline for growing, healing and building a stable future.</p>
+      <div>
+        <span class="chip"><svg class="icon"><use href="#i-cake"/></svg> 23 years old</span>
+        <span class="chip"><svg class="icon"><use href="#i-music"/></svg> LANY fan</span>
+        <span class="chip"><svg class="icon"><use href="#i-mountain"/></svg> Hiker</span>
+        <span class="chip"><svg class="icon"><use href="#i-target"/></svg> 2026 – 2029</span>
+      </div>
+      <div class="quote"><span id="quoteText"></span><small>Thought of the day</small></div>
+    </header>
+
+    <main class="container">
+
+      <!-- Countdown & stats -->
+      <section class="section" style="padding-top:1rem">
+        <div class="row g-4 justify-content-center">
+          <div class="col-lg-8">
+            <div class="panel text-center">
+              <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
+                <svg class="icon"><use href="#i-calendar"/></svg>
+                <h3 class="mb-0" id="cdTitle">Countdown to the exam</h3>
+              </div>
+              <p id="cdSub">Small steps every day will get me there.</p>
+              <div class="countdown" id="countdown">
+                <div><b id="cdD">0</b><span>Days</span></div>
+                <div><b id="cdH">0</b><span>Hours</span></div>
+                <div><b id="cdM">0</b><span>Minutes</span></div>
+                <div><b id="cdS">0</b><span>Seconds</span></div>
+              </div>
+              <hr style="border-color:var(--line)">
+              <div class="row g-3">
+                <div class="col-4 stat"><div class="num" data-count="23">0</div><div class="lbl">Years old</div></div>
+                <div class="col-4 stat"><div class="num" id="statDaysYear">0</div><div class="lbl">Days left this year</div></div>
+                <div class="col-4 stat"><div class="num" data-count="4">0</div><div class="lbl">Years planned</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Plan -->
+      <section class="section" id="plan">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-target"/></svg></div>
+          <h2>The Timeline</h2>
+          <p>Choose a path and follow it step by step.</p>
+        </div>
+
+        <div class="option-switch d-flex justify-content-center gap-2">
+          <button class="btn active" data-target="option1">Option 1</button>
+          <button class="btn" data-target="option2">Option 2</button>
+        </div>
+
+        <div id="option1" class="timeline swipe">
+          <article class="t-item"><div class="t-card">
+            <div class="year">Dec 2026</div><span class="tag">Start</span>
+            <h3>Find a job</h3>
+            <ul><li>Get any job</li><li>Target: January 2027</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">Jan 2027</div><span class="tag">Prepare</span>
+            <h3>Work, review and save</h3>
+            <ul><li>Review for the exam while working</li><li>Save money while working</li><li>Buy only what is needed</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">Feb 2027</div><span class="tag blue">Habits</span>
+            <h3>Build a steady routine</h3>
+            <ul><li>Set a fixed study schedule</li><li>Sleep well, eat well, stay active</li><li>Hike on rest days to clear my mind</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">March 2027</div><span class="tag">Exam</span>
+            <h3>Take the exam</h3>
+            <ul><li>Sit for the exam in March</li><li>Rest the day before</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">After the exam</div><span class="tag">Result</span>
+            <h3>If I pass</h3>
+            <ul><li>Apply for a government position</li><li>Target: Government job</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">After the exam</div><span class="tag alt">Backup</span>
+            <h3>If I do not get my target</h3>
+            <ul><li>Apply to any government agency</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">2027–2028</div><span class="tag blue">Stability</span>
+            <h3>Become stable first</h3>
+            <ul><li>Have a steady job and income</li><li>Build an emergency fund</li><li>Be emotionally and financially ready</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">2028–2029</div><span class="tag alt">Relationships</span>
+            <h3>Dating comes after stability</h3>
+            <ul><li>Focus on career and savings first</li><li>Date only when I am stable and ready</li><li>Choose someone who shares my values</li></ul>
+          </div></article>
+        </div>
+
+        <div id="option2" class="timeline swipe hidden-option">
+          <article class="t-item"><div class="t-card">
+            <div class="year">2027</div><span class="tag alt">Setback</span>
+            <h3>If I fail the civil service exam</h3>
+            <ul><li>Take it as a lesson, not an ending</li><li>Review what went wrong</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">2027–2028</div><span class="tag">Grow</span>
+            <h3>Seek a higher opportunity</h3>
+            <ul><li>Look for a role with a higher salary</li><li>Learn new skills along the way</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">2028</div><span class="tag">Prepare</span>
+            <h3>Review again</h3>
+            <ul><li>Study for the civil service long exam</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">Ongoing</div><span class="tag blue">Money</span>
+            <h3>Save and set aside</h3>
+            <ul><li>Save money</li><li>Set aside some money for a want (iPhone 15)</li><li>Target: before 2027</li></ul>
+          </div></article>
+          <article class="t-item"><div class="t-card">
+            <div class="year">2028–2029</div><span class="tag alt">Relationships</span>
+            <h3>Stable first, then dating</h3>
+            <ul><li>Get stable in career, savings and mindset</li><li>Do not rush into a relationship</li></ul>
+          </div></article>
+        </div>
+      </section>
+
+      <!-- Progress -->
+      <section class="section">
+        <div class="row justify-content-center">
+          <div class="col-lg-7">
+            <div class="panel">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="mb-0">My Progress</h3>
+                <span id="progressText" class="small text-secondary">0%</span>
+              </div>
+              <div class="progress mb-3"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+              <div id="goalList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lessons -->
+      <section class="section" id="lessons">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-bulb"/></svg></div>
+          <h2>Learn From My Mistakes</h2>
+          <p>Every mistake is a teacher, and I choose to listen.</p>
+        </div>
+
+        <div class="row g-4 swipe">
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-wallet"/></svg></div>
+            <div><h3>Spending without a plan</h3>
+              <p>I used to spend money on things I wanted in the moment without thinking about what I would need later, and that habit left me with very little savings when I needed it most, so from now on I will buy only what is truly needed, write down every expense, and set aside a part of my income before I spend anything else.</p></div>
+          </div></div>
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-heart"/></svg></div>
+            <div><h3>Rushing into relationships</h3>
+              <p>I learned that jumping into a relationship before I was emotionally and financially stable only added more stress to my life and made it harder to focus on my own goals, so I promise to become stable first, heal fully, know exactly what I want, and only then open my heart to someone who respects my growth.</p></div>
+          </div></div>
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-clock"/></svg></div>
+            <div><h3>Procrastinating on my goals</h3>
+              <p>There were many days when I told myself that I would start studying tomorrow, and those days quietly added up into lost months, which taught me that discipline is built by small daily actions, so I will follow a fixed schedule, review a little every day, and stop waiting until I feel ready.</p></div>
+          </div></div>
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-users"/></svg></div>
+            <div><h3>Pleasing everyone else</h3>
+              <p>I spent too much energy trying to make everyone around me happy while ignoring my own needs and dreams, and I now understand that setting healthy boundaries, saying no politely, and surrounding myself with people who support my direction is not selfish but necessary for becoming the person I want to be.</p></div>
+          </div></div>
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-phone"/></svg></div>
+            <div><h3>Chasing wants before needs</h3>
+              <p>Wanting something nice like a new phone is not wrong, but I realized it should come only after my savings, my bills, and my emergency fund are secure, which is why I will set aside a small, separate amount for my wants while keeping my main focus on the future I am building.</p></div>
+          </div></div>
+          <div class="col-md-6"><div class="panel hover lesson">
+            <div class="icon-circle-sm"><svg class="icon"><use href="#i-leaf"/></svg></div>
+            <div><h3>Being too hard on myself</h3>
+              <p>When I failed or fell behind, I used to blame myself harshly and lose confidence, but I have learned that failure is only information and not a final verdict, so I will rest when I need to, forgive myself quickly, ask for help when I am stuck, and try again with a clearer mind and a stronger plan.</p></div>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- Highlights -->
+      <section class="section" id="highlights">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-image"/></svg></div>
+          <h2>My Highlights</h2>
+          <p>Tap a photo to view it larger.</p>
+        </div>
+        <div class="row g-3 swipe" id="hlGrid"></div>
+      </section>
+
+      <!-- Favorites -->
+      <section class="section" id="favorites">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-heart"/></svg></div>
+          <h2>My Favorites</h2>
+          <p>The little things that keep me balanced.</p>
+        </div>
+
+        <div class="row g-4 mb-4 swipe">
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-music"/></svg></div><h3>LANY</h3><p>My favorite band, whose dreamy, emotional sound keeps me company on quiet nights and long rides.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-headphones"/></svg></div><h3>Listening to music</h3><p>Music helps me reset after a long day, focus while studying, and feel understood when words are not enough.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-mountain"/></svg></div><h3>Hiking</h3><p>Walking up a trail clears my head, builds my patience, and reminds me that every big climb is made of small steps.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-coffee"/></svg></div><h3>Slow mornings</h3><p>A warm cup of coffee and a calm start to the day give me the peace I need before the work begins.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-plane"/></svg></div><h3>Travel</h3><p>Seeing new places inspires me to keep saving, keep working, and keep dreaming bigger.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-camera"/></svg></div><h3>Capturing moments</h3><p>Taking photos lets me keep the small, beautiful moments I would otherwise forget.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-book"/></svg></div><h3>Learning</h3><p>Reading and reviewing every day make me feel closer to the person I am becoming.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover"><div class="fav-icon"><svg class="icon"><use href="#i-leaf"/></svg></div><h3>Nature</h3><p>Fresh air, green trees and open skies always bring me back to myself.</p></div></div>
+        </div>
+
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="panel">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <svg class="icon"><use href="#i-headphones"/></svg>
+                  <h3 class="mb-0">Favorite LANY songs</h3>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                  <button class="pill-btn" id="shuffleBtn"><svg class="icon"><use href="#i-shuffle"/></svg> Surprise me</button>
+                  <input type="search" id="songSearch" class="form-control song-search w-auto" placeholder="Search songs" aria-label="Search songs">
+                </div>
+              </div>
+              <div id="songList" class="swipe"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wisdom: proverbs, verses, quotes -->
+      <section class="section" id="wisdom">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-scroll"/></svg></div>
+          <h2>Proverbs &amp; Quotes</h2>
+          <p>Words that steady me when the road feels long.</p>
+        </div>
+
+        <div class="verse-hero mb-4" id="verseHero">
+          <div class="mark">&ldquo;</div>
+          <blockquote id="vhText"></blockquote>
+          <cite id="vhRef"></cite>
+          <small id="vhNote"></small>
+        </div>
+
+        <div class="d-flex justify-content-center flex-wrap gap-2 mb-4" id="wTabs">
+          <button class="pill-btn active" data-tab="proverbs">Proverbs</button>
+          <button class="pill-btn" data-tab="quotes">My Quotes</button>
+          <button class="pill-btn" data-tab="reminders">Self-Reminders</button>
+          <button class="pill-btn" data-tab="saved">Saved</button>
+          <button class="pill-btn" id="wRandom"><svg class="icon"><use href="#i-shuffle"/></svg> Random</button>
+        </div>
+
+        <div class="row g-4 swipe" id="wGrid"></div>
+      </section>
+
+      <!-- Routine + Bucket list -->
+      <section class="section" id="routine">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-sunrise"/></svg></div>
+          <h2>Daily Routine &amp; Bucket List</h2>
+          <p>The habits I follow and the dreams I am chasing.</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="panel">
+              <h3 class="mb-3">My ideal day</h3>
+              <div class="routine swipe" id="routineList"></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Bucket list</h3>
+                <span class="small text-secondary" id="bucketCount"></span>
+              </div>
+              <div class="row g-2 swipe" id="bucketList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Values -->
+      <section class="section" id="values">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-sprout"/></svg></div>
+          <h2>What I Stand For</h2>
+          <p>The principles I want to guide every decision.</p>
+        </div>
+        <div class="row g-4 swipe">
+          <div class="col-md-6 col-lg-3"><div class="panel hover value"><div class="fav-icon"><svg class="icon"><use href="#i-clock"/></svg></div><h3>Patience</h3><p>Good things take time, and I will not rush what needs to grow slowly.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover value"><div class="fav-icon"><svg class="icon"><use href="#i-shield"/></svg></div><h3>Discipline</h3><p>I choose the small daily habits that protect my future self.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover value"><div class="fav-icon"><svg class="icon"><use href="#i-heart"/></svg></div><h3>Kindness</h3><p>I want to be gentle with others and with myself, especially on hard days.</p></div></div>
+          <div class="col-md-6 col-lg-3"><div class="panel hover value"><div class="fav-icon"><svg class="icon"><use href="#i-target"/></svg></div><h3>Focus</h3><p>I keep my eyes on my goals and let go of distractions that do not serve them.</p></div></div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq">
+        <div class="section-title">
+          <div class="icon-circle"><svg class="icon"><use href="#i-chat"/></svg></div>
+          <h2>Good to Know</h2>
+          <p>A few answers about this page and my plan.</p>
+        </div>
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="accordion" id="faqAcc">
+              <div class="accordion-item">
+                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Why are there two options?</button></h2>
+                <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body">Life does not always follow the first plan, so Option 1 is the path I hope for and Option 2 is the path I will take if the civil service exam does not go my way, which keeps me calm and prepared either way.</div></div>
+              </div>
+              <div class="accordion-item">
+                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">Why become stable before dating?</button></h2>
+                <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">I want to offer a relationship my best self, with steady income, healthy habits and a clear mind, because I have learned that love feels lighter when I am not carrying financial and emotional stress at the same time.</div></div>
+              </div>
+              <div class="accordion-item">
+                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Can I send you advice?</button></h2>
+                <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">Yes, please do. Use the floating message button at the bottom right, and you can write anonymously without sharing your name or email.</div></div>
+              </div>
+              <div class="accordion-item">
+                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Is this page private?</button></h2>
+                <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body">The page asks for a passcode, and after three wrong tries it locks for one day. The photos on this page are view only, so nobody can replace them from the page.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>Made with patience and a plan. <span id="yr"></span></footer>
+
+    <button class="icon-btn" id="toTop" aria-label="Back to top"><svg class="icon"><use href="#i-up"/></svg></button>
+    <div class="toast-lite" id="toast" role="status"></div>
+
+    <!-- Photo viewer -->
+    <div class="modal fade" id="lbModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content p-3 position-relative">
+          <button type="button" class="btn-close ms-auto mb-2" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="position-relative">
+            <button class="icon-btn lb-nav lb-prev" id="lbPrev" aria-label="Previous"><svg class="icon"><use href="#i-left"/></svg></button>
+            <img id="lbImg" class="lb-img protected" alt="" draggable="false">
+            <button class="icon-btn lb-nav lb-next" id="lbNext" aria-label="Next"><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+          <p class="text-center mt-3 mb-0" id="lbCap"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating anonymous message box -->
+    <button id="msgFab" aria-label="Send me a message or advice" aria-expanded="false">
+      <svg class="icon"><use href="#i-chat"/></svg><span>Message or advice</span>
+    </button>
+
+    <div id="msgBox" role="dialog" aria-label="Anonymous message box">
+      <div class="mb-head">
+        <div><h4>Leave me a note</h4><small>Anonymous. No name needed.</small></div>
+        <button class="mb-close" id="msgClose" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form class="mb-body" id="msgForm" autocomplete="off">
+        <div class="type-pills" id="typePills">
+          <button type="button" class="active" data-type="Message">Message</button>
+          <button type="button" data-type="Advice">Advice</button>
+          <button type="button" data-type="Encouragement">Encouragement</button>
+        </div>
+        <input type="text" class="hp" id="hpField" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <textarea id="msgText" class="form-control" rows="5" maxlength="600" placeholder="Write your message or advice here..." required></textarea>
+        <div class="mb-foot">
+          <span id="charCount">0 / 600</span>
+          <button type="submit" id="sendBtn"><svg class="icon"><use href="#i-send"/></svg> Send</button>
+        </div>
+        <div id="sendStatus" role="status"></div>
+        <div class="anon-note"><svg class="icon"><use href="#i-shield"/></svg> Your name and email are never collected.</div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    (() => {
+      /* ================= CONFIG (only you edit this) ================= */
+      const CONFIG = {
+        passcode: "23",
+        maxAttempts: 3,
+        lockMs: 24 * 60 * 60 * 1000,
+        examDate: "2027-03-01T08:00:00",
+        profile: "images/Polished Formal Portrait on White.png",
+        highlights: [
+          { src: "images/h1.jpg", caption: "Hiking day" },
+          { src: "images/h2.jpg", caption: "Good times" },
+          { src: "images/h3.jpg", caption: "Concert vibes" },
+          { src: "images/h4.jpg", caption: "Proud moment" }
+        ],
+        goals: [
+          { text: "Get a job", done: false },
+          { text: "Start a monthly savings habit", done: false },
+          { text: "Finish reviewing for the exam", done: false },
+          { text: "Take the exam in March", done: false },
+          { text: "Apply to a government agency", done: false },
+          { text: "Build an emergency fund", done: false }
+        ],
+        songs: [
+          "xxl", "Stuck", "you!", "Cause You Have To", "ILYSB", "Super Far", "Malibu Nights",
+          "Thick and Thin", "good guys", "Cowboy in LA", "Hericane", "Pink Skies",
+          "Dancing in the Kitchen", "Dumb Stuff"
+        ],
+        quotes: [
+          "Small steps taken every day will always beat big plans that never begin.",
+          "I do not have to be perfect today, I only have to be a little better than yesterday.",
+          "Rest is part of the plan, and slowing down is not the same as giving up.",
+          "A stable life is built quietly, one saved peso and one study hour at a time.",
+          "Mistakes are only lessons wearing a disguise, and I am ready to learn from them.",
+          "The right things arrive when I am ready to hold them, so I will keep preparing.",
+          "Healing and growing take time, and I am allowed to take all the time I need."
+        ],
+
+        /* Featured verse (King James Version) */
+        featured: {
+          text: "A little one shall become a thousand, and a small one a strong nation: I the LORD will hasten it in his time.",
+          ref: "Isaiah 60:22",
+          note: "My reminder that small beginnings are not wasted, and that the right time will come."
+        },
+
+        /* Proverbs (King James Version) */
+        proverbs: [
+          { text: "When thou goest, it shall lead thee; when thou sleepest, it shall keep thee; and when thou awakest, it shall talk with thee.", ref: "Proverbs 6:22" },
+          { text: "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.", ref: "Proverbs 3:5-6" },
+          { text: "Commit thy works unto the LORD, and thy thoughts shall be established.", ref: "Proverbs 16:3" },
+          { text: "The thoughts of the diligent tend only to plenteousness; but of every one that is hasty only to want.", ref: "Proverbs 21:5" },
+          { text: "Keep thy heart with all diligence; for out of it are the issues of life.", ref: "Proverbs 4:23" }
+        ],
+
+        /* Your own quotes */
+        myQuotes: [
+          { text: "I am not behind, I am building at the pace my life needs.", ref: "My words" },
+          { text: "Stability first, then everything else becomes easier to hold.", ref: "My words" },
+          { text: "A quiet, steady effort will always outlast a loud, short burst of motivation.", ref: "My words" },
+          { text: "I will protect my peace, my savings and my time, because all three build my future.", ref: "My words" },
+          { text: "Every no I say to distractions is a yes to the life I am planning.", ref: "My words" },
+          { text: "Hard days do not cancel my progress, they only test how committed I am to it.", ref: "My words" }
+        ],
+
+        reminders: [
+          { text: "Review a little today, because tomorrow-me will be thankful.", ref: "Reminder" },
+          { text: "Save first, spend second, and never feel guilty for choosing your future.", ref: "Reminder" },
+          { text: "Drink water, take a walk, breathe, and then continue.", ref: "Reminder" },
+          { text: "Do not compare my chapter one to someone else's chapter ten.", ref: "Reminder" },
+          { text: "Be kind, stay humble, and keep working in silence.", ref: "Reminder" },
+          { text: "Rest when tired, but never quit when it gets hard.", ref: "Reminder" }
+        ],
+
+        routine: [
+          { time: "5:30 AM", title: "Wake up and pray", note: "Start with gratitude and a quiet mind." },
+          { time: "6:00 AM", title: "Light exercise or a walk", note: "Move the body and clear the head." },
+          { time: "7:00 AM", title: "Breakfast and coffee", note: "A slow, warm start to the day." },
+          { time: "8:00 AM", title: "Work", note: "Give the day my full effort." },
+          { time: "6:00 PM", title: "Review for the exam", note: "One focused hour of reviewing." },
+          { time: "8:00 PM", title: "Music and unwind", note: "A little LANY to settle the mind." },
+          { time: "9:30 PM", title: "Plan tomorrow and sleep", note: "Write the next day's goals, then rest." }
+        ],
+
+        bucket: [
+          { text: "Pass the civil service exam", done: false },
+          { text: "Get a government job", done: false },
+          { text: "Build a 6-month emergency fund", done: false },
+          { text: "Hike a major mountain", done: false },
+          { text: "Attend a LANY concert", done: false },
+          { text: "Travel to a new place", done: false },
+          { text: "Buy the iPhone 15", done: false },
+          { text: "Be stable and ready for love", done: false }
+        ],
+
+        emailjs: { publicKey: "x9dhzR41y1Wx1zePA", serviceId: "service_yhlix4r", templateId: "template_hw85q7i" },
+        sendCooldownMs: 60 * 1000
+      };
+
+      /* ================= Helpers ================= */
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const store = {
+        get: (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+        set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+      };
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const placeholderSvg = () => "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#e9efe9'/><circle cx='50' cy='38' r='16' fill='#8fa58f'/><path d='M18 90a32 32 0 0 1 64 0z' fill='#8fa58f'/></svg>`);
+      const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); };
+
+      /* ================= Privacy lock ================= */
+      const KEY_ATTEMPTS = "tl_attempts", KEY_LOCK_UNTIL = "tl_lock_until";
+      const lockScreen = $("#lockScreen"), lockCard = $("#lockCard"), app = $("#app");
+      const form = $("#lockForm"), input = $("#codeInput"), btn = $("#unlockBtn"), msg = $("#lockMsg");
+      let timer = null, appReady = false;
+
+      const getNum = (k) => Number(localStorage.getItem(k)) || 0;
+      const fmt = (ms) => {
+        const s = Math.max(0, Math.ceil(ms / 1000)), p = (n) => String(n).padStart(2, "0");
+        return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+      };
+      const setDisabled = (v) => { input.disabled = v; btn.disabled = v; };
+
+      const checkLock = () => {
+        const until = getNum(KEY_LOCK_UNTIL), remaining = until - Date.now();
+        if (remaining > 0) {
+          setDisabled(true);
+          msg.textContent = `Too many attempts. Try again in ${fmt(remaining)}`;
+          if (!timer) timer = setInterval(checkLock, 1000);
+          return true;
+        }
+        if (until) { localStorage.removeItem(KEY_LOCK_UNTIL); localStorage.removeItem(KEY_ATTEMPTS); }
+        clearInterval(timer); timer = null;
+        setDisabled(false);
+        if (!msg.dataset.keep) msg.textContent = "";
+        return false;
+      };
+
+      const unlock = () => {
+        localStorage.removeItem(KEY_ATTEMPTS); localStorage.removeItem(KEY_LOCK_UNTIL);
+        lockScreen.style.display = "none"; app.style.display = "block";
+        if (!appReady) { initApp(); appReady = true; } else window.scrollTo(0, 0);
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (checkLock()) return;
+        if (input.value.trim() === CONFIG.passcode) { unlock(); return; }
+
+        const attempts = getNum(KEY_ATTEMPTS) + 1;
+        localStorage.setItem(KEY_ATTEMPTS, attempts);
+        input.value = "";
+        lockCard.classList.remove("shake"); void lockCard.offsetWidth; lockCard.classList.add("shake");
+
+        if (attempts >= CONFIG.maxAttempts) {
+          localStorage.setItem(KEY_LOCK_UNTIL, Date.now() + CONFIG.lockMs);
+          msg.dataset.keep = ""; checkLock();
+        } else {
+          msg.dataset.keep = "1";
+          msg.textContent = `Wrong code. ${CONFIG.maxAttempts - attempts} attempt(s) left.`;
+        }
+      });
+      checkLock();
+
+      /* ================= App ================= */
+      function initApp() {
+        initTheme(); initHero(); initCountdown(); initTimeline(); initGoals();
+        initHighlights(); initSongs(); initWisdom(); initRoutine(); initMessageBox(); initMisc();
+        initSwipe();
+      }
+
+      function initTheme() {
+        const root = document.documentElement;
+        root.dataset.theme = store.get("tl_theme", "light");
+        $("#themeBtn").addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          store.set("tl_theme", root.dataset.theme);
+        });
+      }
+
+      function initHero() {
+        const img = $("#avatarImg");
+        img.src = CONFIG.profile || placeholderSvg();
+        img.onerror = () => { img.onerror = null; img.src = placeholderSvg(); };
+        img.addEventListener("click", () => openLightbox([{ src: img.src, caption: "Profile" }], 0));
+
+        const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+        $("#quoteText").textContent = CONFIG.quotes[day % CONFIG.quotes.length];
+        $("#yr").textContent = "© " + new Date().getFullYear();
+
+        const end = new Date(new Date().getFullYear(), 11, 31, 23, 59, 59);
+        $("#statDaysYear").textContent = Math.max(0, Math.ceil((end - Date.now()) / 864e5));
+
+        $$("[data-count]").forEach((el) => {
+          const target = +el.dataset.count; let n = 0;
+          const step = () => { n += Math.max(1, Math.ceil(target / 30)); el.textContent = Math.min(n, target); if (n < target) requestAnimationFrame(step); };
+          step();
+        });
+      }
+
+      function initCountdown() {
+        const target = new Date(CONFIG.examDate).getTime();
+        const set = (id, v) => { $(id).textContent = v; };
+        const tick = () => {
+          const diff = target - Date.now();
+          if (diff <= 0) {
+            $("#cdTitle").textContent = "Exam day has arrived";
+            $("#cdSub").textContent = "I trust the work I have put in.";
+            $("#countdown").style.display = "none";
+            return false;
+          }
+          set("#cdD", Math.floor(diff / 864e5));
+          set("#cdH", Math.floor(diff % 864e5 / 36e5));
+          set("#cdM", Math.floor(diff % 36e5 / 6e4));
+          set("#cdS", Math.floor(diff % 6e4 / 1e3));
+          return true;
+        };
+        if (tick()) { const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000); }
+      }
+
+      function initTimeline() {
+        const buttons = $$(".option-switch .btn"), sections = $$(".timeline");
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("show"); io.unobserve(en.target); } });
+        }, { threshold: 0.15 });
+        const observe = (sec) => $$(".t-item", sec).forEach((i) => { i.classList.remove("show"); io.observe(i); });
+
+        buttons.forEach((b) => b.addEventListener("click", () => {
+          buttons.forEach((x) => x.classList.remove("active")); b.classList.add("active");
+          sections.forEach((sec) => {
+            const on = sec.id === b.dataset.target;
+            sec.classList.toggle("hidden-option", !on);
+            if (on) { sec.scrollLeft = 0; observe(sec); }
+          });
+        }));
+        observe($("#option1"));
+      }
+
+      const checkSvg = '<svg class="icon" style="width:12px;height:12px;stroke-width:3"><use href="#i-check"/></svg>';
+
+      function initGoals() {
+        const done = CONFIG.goals.filter((g) => g.done).length;
+        const pct = Math.round((done / CONFIG.goals.length) * 100);
+        $("#goalList").innerHTML = CONFIG.goals.map((g) => `
+          <div class="check-item ${g.done ? "done" : ""}">
+            <span class="dot">${g.done ? checkSvg : ""}</span>
+            <span class="t">${esc(g.text)}</span>
+          </div>`).join("");
+        $("#progressText").textContent = pct + "%";
+        setTimeout(() => { $("#progressBar").style.width = pct + "%"; }, 300);
+      }
+
+      /* ----- Photo viewer ----- */
+      let lbItems = [], lbIndex = 0, lbModal = null;
+      function openLightbox(items, i) {
+        lbItems = items; lbIndex = i;
+        lbModal = lbModal || new bootstrap.Modal($("#lbModal"));
+        showLb(); lbModal.show();
+      }
+      function showLb() {
+        const it = lbItems[lbIndex];
+        $("#lbImg").src = it.src; $("#lbImg").onerror = function () { this.onerror = null; this.src = placeholderSvg(); };
+        $("#lbCap").textContent = it.caption || "";
+        const multi = lbItems.length > 1;
+        $("#lbPrev").style.display = $("#lbNext").style.display = multi ? "" : "none";
+      }
+      const lbMove = (d) => { lbIndex = (lbIndex + d + lbItems.length) % lbItems.length; showLb(); };
+
+      function initHighlights() {
+        $("#hlGrid").innerHTML = CONFIG.highlights.map((h, i) => `
+          <div class="col-6 col-md-3">
+            <button class="hl-slot" data-i="${i}" aria-label="View ${esc(h.caption)}">
+              <img class="protected" src="${esc(h.src)}" alt="${esc(h.caption)}" draggable="false" loading="lazy">
+              <span class="cap">${esc(h.caption)}</span>
+            </button>
+          </div>`).join("");
+
+        $$(".hl-slot img").forEach((img) => { img.onerror = () => { img.onerror = null; img.src = placeholderSvg(); }; });
+        $$(".hl-slot").forEach((b) => b.addEventListener("click", () => openLightbox(CONFIG.highlights, +b.dataset.i)));
+
+        $("#lbPrev").addEventListener("click", () => lbMove(-1));
+        $("#lbNext").addEventListener("click", () => lbMove(1));
+        document.addEventListener("keydown", (e) => {
+          if (!$("#lbModal").classList.contains("show")) return;
+          if (e.key === "ArrowLeft") lbMove(-1);
+          if (e.key === "ArrowRight") lbMove(1);
+        });
+
+        document.addEventListener("contextmenu", (e) => { if (e.target.closest(".protected")) e.preventDefault(); });
+        document.addEventListener("dragstart", (e) => { if (e.target.closest(".protected")) e.preventDefault(); });
+      }
+
+      function initSongs() {
+        const list = $("#songList"), search = $("#songSearch");
+        const draw = (q = "") => {
+          const items = CONFIG.songs.filter((t) => t.toLowerCase().includes(q.toLowerCase()));
+          list.innerHTML = items.length ? items.map((t, i) => `
+            <a class="song" target="_blank" rel="noopener" href="https://open.spotify.com/search/${encodeURIComponent(t + " LANY")}">
+              <span class="num">${i + 1}</span>
+              <span><div class="fw-medium">${esc(t)}</div><small>LANY</small></span>
+              <svg class="icon play"><use href="#i-play"/></svg>
+            </a>`).join("") : `<p class="text-center py-3 mb-0">No songs found.</p>`;
+        };
+        search.addEventListener("input", () => draw(search.value));
+        $("#shuffleBtn").addEventListener("click", () => {
+          const t = CONFIG.songs[Math.floor(Math.random() * CONFIG.songs.length)];
+          window.open("https://open.spotify.com/search/" + encodeURIComponent(t + " LANY"), "_blank", "noopener");
+          toast("Now try: " + t);
+        });
+        draw();
+      }
+
+      /* ----- Wisdom: proverbs, quotes, reminders ----- */
+      function initWisdom() {
+        const f = CONFIG.featured;
+        $("#vhText").textContent = f.text;
+        $("#vhRef").textContent = "— " + f.ref;
+        $("#vhNote").textContent = f.note;
+
+        const sets = {
+          proverbs: CONFIG.proverbs,
+          quotes: CONFIG.myQuotes,
+          reminders: CONFIG.reminders
+        };
+        const all = [...CONFIG.proverbs, ...CONFIG.myQuotes, ...CONFIG.reminders];
+        let favs = new Set(store.get("tl_fav_wisdom", []));
+        let tab = "proverbs";
+        const grid = $("#wGrid");
+
+        const draw = () => {
+          const items = tab === "saved" ? all.filter((w) => favs.has(w.text)) : sets[tab];
+          if (!items.length) { grid.innerHTML = `<div class="col-12"><p class="text-center text-secondary">Nothing saved yet. Tap the heart on any card to save it on this device.</p></div>`; return; }
+          grid.innerHTML = items.map((w) => `
+            <div class="col-md-6 col-lg-4">
+              <div class="panel hover wcard" data-text="${esc(w.text)}">
+                <div class="text">${esc(w.text)}</div>
+                <div class="ref">${esc(w.ref)}</div>
+                <div class="actions">
+                  <button class="mini-btn fav-btn ${favs.has(w.text) ? "fav" : ""}" aria-label="Save"><svg class="icon"><use href="#i-heart"/></svg></button>
+                  <button class="mini-btn copy-btn" aria-label="Copy"><svg class="icon"><use href="#i-copy"/></svg></button>
+                </div>
+              </div>
+            </div>`).join("");
+        };
+
+        grid.addEventListener("click", async (e) => {
+          const card = e.target.closest(".wcard"); if (!card) return;
+          const text = card.dataset.text;
+          const item = all.find((w) => w.text === text);
+          if (e.target.closest(".fav-btn")) {
+            favs.has(text) ? favs.delete(text) : favs.add(text);
+            store.set("tl_fav_wisdom", [...favs]);
+            if (tab === "saved") draw(); else e.target.closest(".fav-btn").classList.toggle("fav");
+          }
+          if (e.target.closest(".copy-btn")) {
+            try { await navigator.clipboard.writeText(`"${item.text}" — ${item.ref}`); toast("Copied"); }
+            catch { toast("Copy not available"); }
+          }
+        });
+
+        $$("#wTabs [data-tab]").forEach((b) => b.addEventListener("click", () => {
+          $$("#wTabs [data-tab]").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active"); tab = b.dataset.tab; draw();
+        }));
+
+        $("#wRandom").addEventListener("click", () => {
+          const pick = all[Math.floor(Math.random() * all.length)];
+          tab = CONFIG.proverbs.includes(pick) ? "proverbs" : CONFIG.myQuotes.includes(pick) ? "quotes" : "reminders";
+          $$("#wTabs [data-tab]").forEach((x) => x.classList.toggle("active", x.dataset.tab === tab));
+          draw();
+          const card = $$(".wcard").find((c) => c.dataset.text === pick.text);
+          if (card) { card.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1300); }
+        });
+
+        draw();
+      }
+
+      function initRoutine() {
+        $("#routineList").innerHTML = CONFIG.routine.map((r) => `
+          <div class="r-item">
+            <div class="r-time">${esc(r.time)}</div>
+            <div class="r-body"><b>${esc(r.title)}</b><p class="text-secondary">${esc(r.note)}</p></div>
+          </div>`).join("");
+
+        const done = CONFIG.bucket.filter((b) => b.done).length;
+        $("#bucketCount").textContent = `${done} of ${CONFIG.bucket.length} done`;
+        $("#bucketList").innerHTML = CONFIG.bucket.map((b) => `
+          <div class="col-12">
+            <div class="bucket ${b.done ? "done" : ""}">
+              <span class="ico">${b.done ? checkSvg : '<svg class="icon"><use href="#i-star"/></svg>'}</span>
+              <span class="t">${esc(b.text)}</span>
+            </div>
+          </div>`).join("");
+      }
+
+      /* ----- Anonymous message box (EmailJS) ----- */
+      function initMessageBox() {
+        const fab = $("#msgFab"), box = $("#msgBox"), close = $("#msgClose");
+        const formEl = $("#msgForm"), text = $("#msgText"), count = $("#charCount");
+        const sendBtn = $("#sendBtn"), status = $("#sendStatus"), hp = $("#hpField");
+        const E = CONFIG.emailjs;
+        let type = "Message";
+
+        const configured = !Object.values(E).some((v) => String(v).startsWith("YOUR_"));
+        if (window.emailjs && configured) emailjs.init({ publicKey: E.publicKey });
+
+        const toggle = (open) => {
+          box.classList.toggle("open", open);
+          fab.setAttribute("aria-expanded", open);
+          if (open) setTimeout(() => text.focus(), 250);
+        };
+        fab.addEventListener("click", () => toggle(!box.classList.contains("open")));
+        close.addEventListener("click", () => toggle(false));
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
+
+        $$("#typePills button").forEach((b) => b.addEventListener("click", () => {
+          $$("#typePills button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active"); type = b.dataset.type;
+        }));
+        text.addEventListener("input", () => { count.textContent = `${text.value.length} / 600`; });
+
+        const setStatus = (m, cls = "") => { status.textContent = m; status.className = cls; };
+
+        formEl.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (hp.value) return;
+          const message = text.value.trim();
+          if (message.length < 3) { setStatus("Please write a little more.", "err"); return; }
+
+          const wait = CONFIG.sendCooldownMs - (Date.now() - store.get("tl_last_send", 0));
+          if (wait > 0) { setStatus(`Please wait ${Math.ceil(wait / 1000)}s before sending again.`, "err"); return; }
+
+          if (!configured || !window.emailjs) { setStatus("Message box is not set up yet.", "err"); return; }
+
+          sendBtn.disabled = true; setStatus("Sending...");
+          try {
+            await emailjs.send(E.serviceId, E.templateId, { type, message, time: new Date().toLocaleString() });
+            store.set("tl_last_send", Date.now());
+            text.value = ""; count.textContent = "0 / 600";
+            setStatus("Sent! Thank you for your kindness.", "ok");
+          } catch {
+            setStatus("Could not send right now. Please try again later.", "err");
+          } finally { sendBtn.disabled = false; }
+        });
+      }
+
+      function initMisc() {
+        const toTop = $("#toTop"), bar = $("#readBar");
+        const links = $$("#navLinks .nav-link");
+        const secs = links.map((a) => $(a.getAttribute("href")));
+
+        const onScroll = () => {
+          const h = document.documentElement.scrollHeight - innerHeight;
+          bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+          toTop.classList.toggle("show", scrollY > 500);
+          let current = 0;
+          secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 140) current = i; });
+          links.forEach((a, i) => a.classList.toggle("active", i === current && scrollY > 200));
+        };
+        addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+        toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+        $("#shareBtn").addEventListener("click", async () => {
+          const url = location.href.split("#")[0];
+          try { await navigator.clipboard.writeText(url); toast("Link copied"); }
+          catch { toast("Copy not available"); }
+        });
+
+        $("#relockBtn").addEventListener("click", () => {
+          app.style.display = "none"; lockScreen.style.display = "flex";
+          input.value = ""; msg.dataset.keep = ""; msg.textContent = ""; input.focus();
+        });
+
+        const mobileNav = $("#mobileNav");
+        $$("#mobileNav a").forEach((a) =>
+          a.addEventListener("click", () =>
+            bootstrap.Collapse.getOrCreateInstance(mobileNav, { toggle: false }).hide()
+          )
+        );
+      }
+
+      /* ----- Swipe lists: position dots / counter (phones only via CSS) ----- */
+      function initSwipe() {
+        $$(".swipe").forEach((el) => {
+          const bar = document.createElement("div");
+          bar.className = "swipe-count";
+          el.insertAdjacentElement("afterend", bar);
+          let raf = null;
+
+          const kids = () => [...el.children];
+
+          const update = () => {
+            const n = kids().length;
+            if (n <= 1) return;
+            const max = el.scrollWidth - el.clientWidth;
+            const idx = max > 0 ? Math.round((el.scrollLeft / max) * (n - 1)) : 0;
+            if (n <= 8) {
+              $$("i", bar).forEach((d, i) => d.classList.toggle("on", i === idx));
+            } else {
+              const s = $("span", bar);
+              if (s) s.textContent = `${idx + 1} / ${n}`;
+            }
+          };
+
+          const render = () => {
+            const n = kids().length;
+            if (n <= 1) { bar.innerHTML = ""; return; }
+            bar.innerHTML = n <= 8
+              ? kids().map((_, i) => `<i data-i="${i}"></i>`).join("")
+              : "<span></span>";
+            update();
+          };
+
+          el.addEventListener("scroll", () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(update);
+          }, { passive: true });
+
+          bar.addEventListener("click", (e) => {
+            const d = e.target.closest("i");
+            if (!d) return;
+            const k = kids()[+d.dataset.i];
+            if (!k) return;
+            el.scrollTo({ left: k.offsetLeft - (el.clientWidth - k.offsetWidth) / 2, behavior: "smooth" });
+          });
+
+          new MutationObserver(() => { el.scrollLeft = 0; render(); }).observe(el, { childList: true });
+          window.addEventListener("resize", update);
+          render();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
